@@ -163,16 +163,27 @@ const productList = document.createElement("div");
 productList.className = "product-list";
 
 document.querySelector("main").after(productList);
-
 function goToProduct(index) {
-
     if (button.disabled) return;
 
-    current = (index - 1 + products.length) % products.length;
+    current = index;
 
-    button.click();
+    const [name, arabic, price, img, color] = products[current];
+
+    title.textContent = name;
+    description.textContent = arabic;
+    priceText.textContent = price + " SAR";
+
+    image.src = `assets/p${img}.webp`;
+    image.alt = name;
+
+    document.body.style.setProperty("--scene-color", color);
+
+    document.querySelector("main").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
-
 function renderMenu() {
 
     navigation.innerHTML = "";
