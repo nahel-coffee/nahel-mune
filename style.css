@@ -1,0 +1,552 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f5ead8;
+    background: radial-gradient(
+        circle at 25% 50%,
+        #5b7042,
+        #20251b
+    );
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 7%;
+    border-bottom: 1px solid #ffffff25;
+}
+
+header h1 {
+    background: url("assets/logo.png") center / contain no-repeat;
+    width: 85px;
+    height: 60px;
+    font-size: 0;
+    margin: 0;
+}
+
+header p {
+    font-family: Georgia, serif;
+    letter-spacing: 4px;
+    color: #dfb56f;
+    font-size: 13px;
+}
+
+main {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto);
+    align-content: center;
+    align-items: center;
+    gap: 20px;
+    min-height: calc(100vh - 106px);
+    padding: 35px 8%;
+}
+
+/* الإضاءة والحلقات خلف المشروب */
+
+main::before {
+    content: "";
+    position: absolute;
+    left: 29%;
+    top: 50%;
+    width: min(33vw, 420px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid #dfb56f55;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #ffffff20,
+        transparent 70%
+    );
+    box-shadow:
+        0 0 0 30px #ffffff08,
+        0 0 80px #dfb56f20;
+    z-index: -1;
+}
+
+/* صورة المشروب */
+
+#productImage {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    width: min(350px, 85%);
+    max-height: 55vh;
+    object-fit: contain;
+    justify-self: center;
+    filter: drop-shadow(15px 30px 20px #0007);
+    animation: floating 4s ease-in-out infinite;
+}
+
+/* اسم المنتج */
+
+main h2 {
+    grid-column: 1;
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 5.5vw, 85px);
+    font-weight: normal;
+    line-height: 1.1;
+    margin: 0;
+    letter-spacing: -2px;
+    direction: ltr;
+    text-align: right;
+}
+
+main p {
+    grid-column: 1;
+    font-size: 23px;
+    margin: 0;
+}
+
+main p:nth-of-type(2) {
+    color: #dfb56f;
+    font-family: Georgia, serif;
+    font-size: 40px;
+    border-top: 1px solid #ffffff30;
+    padding-top: 20px;
+}
+
+/* زر الانتقال */
+
+button {
+    grid-column: 1;
+    justify-self: start;
+    background: linear-gradient(
+        135deg,
+        #f0d7ad,
+        #c99248
+    );
+    color: #292d23;
+    padding: 16px 45px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.4s;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 30px #dfb56f55;
+}
+
+/* حركة طفو الكوب */
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0) rotate(-4deg);
+    }
+
+    50% {
+        transform: translateY(-15px) rotate(0deg);
+    }
+}
+
+/* تصميم الجوال */
+
+@media (max-width: 700px) {
+
+    main {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+        gap: 15px;
+        padding: 30px 20px;
+    }
+
+    main::before {
+        left: 50%;
+        top: 165px;
+        width: 230px;
+    }
+
+    #productImage {
+        width: 200px;
+        height: 250px;
+    }
+
+    main h2 {
+        text-align: center;
+        font-size: 45px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #productImage {
+        animation: none;
+    }
+}
+@property --scene-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #5b7042;
+}
+
+body {
+    background: radial-gradient(
+        circle at 25% 50%,
+        var(--scene-color),
+        #20251b 85%
+    );
+
+    transition: --scene-color 1s ease-in-out;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.particle-field {
+    position: absolute;
+    left: 29%;
+    top: 50%;
+    width: min(42vw, 520px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    animation: particleMove 5s ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+/* تأثير الثلج */
+
+.ice .particle {
+    width: 22px;
+    height: 22px;
+    border: 1px solid #ffffff90;
+    border-radius: 5px;
+    background: linear-gradient(
+        135deg, #ffffff50, #ffffff05
+    );
+    box-shadow: 0 0 15px #ffffff25;
+}
+
+/* تأثير أوراق الماتشا */
+
+.leaf .particle {
+    width: 22px;
+    height: 11px;
+    background: #a5bd65;
+    border-radius: 100% 0 100% 0;
+}
+
+/* تأثير البخار */
+
+.steam .particle {
+    width: 20px;
+    height: 55px;
+    background: #ffffff35;
+    border-radius: 50%;
+    filter: blur(12px);
+    animation-name: steamMove;
+}
+
+/* تأثير الجزيئات الذهبية */
+
+.gold .particle {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #dfb56f;
+    box-shadow: 0 0 12px #dfb56f;
+}
+
+@keyframes particleMove {
+    0%, 100% {
+        transform: translateY(0) rotate(15deg);
+        opacity: 0.3;
+    }
+
+    50% {
+        transform: translateY(-30px) rotate(65deg);
+        opacity: 0.8;
+    }
+}
+
+@keyframes steamMove {
+    0% {
+        transform: translateY(30px) scale(0.7);
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translateY(-80px) scale(1.5);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 700px) {
+    .particle-field {
+        left: 50%;
+        top: 165px;
+        width: 290px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .particle {
+        animation: none;
+    }
+}
+.menu-categories {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px;
+    flex-wrap: wrap;
+}
+
+.menu-categories button {
+    background: transparent;
+    color: #f5ead8;
+    border: 1px solid #ffffff30;
+    padding: 10px 22px;
+    font-size: 14px;
+}
+
+.menu-categories button.active {
+    background: #dfb56f;
+    color: #20251b;
+}
+
+main {
+    min-height: 55vh;
+}
+
+#productImage {
+    max-height: 45vh;
+}
+
+.product-list {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 20px 5%;
+}
+
+.product-card {
+    min-width: 115px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff08;
+    border: 1px solid #ffffff20;
+    border-radius: 15px;
+    padding: 12px;
+    color: #f5ead8;
+}
+
+.product-card img {
+    width: 65px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.product-card span {
+    font-size: 12px;
+    font-family: Georgia, serif;
+}
+
+.product-card.selected {
+    border-color: #dfb56f;
+    background: #dfb56f20;
+}
+
+.product-list::-webkit-scrollbar {
+    height: 5px;
+}
+
+.product-list::-webkit-scrollbar-thumb {
+    background: #dfb56f80;
+    border-radius: 10px;
+}
+.menu-controls {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 15px;
+}
+
+.menu-controls button {
+    padding: 12px 25px;
+}
+
+.product-counter {
+    font-family: Georgia, serif;
+    color: #dfb56f;
+    font-size: 15px;
+    direction: ltr;
+}
+
+main p:nth-of-type(2) {
+    direction: ltr;
+    text-align: right;
+}
+
+@media (max-width: 700px) {
+    .menu-controls {
+        justify-content: center;
+    }
+
+    main p:nth-of-type(2) {
+        text-align: center;
+    }
+}
+main {
+    grid-template-rows: repeat(5, auto);
+}
+
+#productImage {
+    grid-row: 1 / 6;
+}
+
+.nutrition {
+    grid-column: 1;
+    color: #dfb56f;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nutrition span {
+    font-size: 14px;
+    letter-spacing: 2px;
+    font-family: Georgia, serif;
+}
+
+.nutrition small {
+    color: #f5ead8b3;
+    font-size: 12px;
+    line-height: 1.7;
+}
+#splash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: radial-gradient(circle,
+        #4b5040, #151a14);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #e2c38e;
+    animation: splashExit 0.6s ease 1.4s forwards;
+}
+
+.splash-logo {
+    font-size: 90px;
+    font-weight: bold;
+    animation: logoReveal 1.2s ease both;
+}
+
+#splash p {
+    font-size: 12px;
+    letter-spacing: 5px;
+    animation: logoReveal 1.4s ease both;
+}
+
+@keyframes logoReveal {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes splashExit {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+/* تحسين الشاشات الصغيرة */
+
+@media (max-width: 400px) {
+
+    header {
+        padding: 12px 16px;
+    }
+
+    main {
+        height: auto;
+        min-height: 0;
+        padding: 12px 15px;
+        gap: 8px;
+    }
+
+    #productImage {
+        width: 190px;
+        height: 190px;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    main::before {
+        width: 190px;
+        height: 190px;
+        top: 110px;
+    }
+
+    main h2 {
+        font-size: 32px;
+        margin: 8px 0;
+    }
+
+    main p {
+        margin: 6px 0;
+    }
+
+    main button {
+        min-height: 44px;
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+}
+@media (max-width: 400px) {
+    nav.menu-categories {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        width: 100%;
+        box-sizing: border-box;
+        gap: 5px;
+    }
+
+    nav.menu-categories button {
+        flex: 1;
+        width: auto !important;
+        min-width: 0;
+        padding: 8px 2px;
+        font-size: 12px;
+        margin: 0;
+    }
+}

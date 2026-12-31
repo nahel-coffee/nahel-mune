@@ -1,0 +1,330 @@
+const products = [
+    ["Ice Matcha", "ماتشا مثلجة", 20, 34, "#5b7042"],
+    ["Blue Matcha", "ماتشا زرقاء", 20, 36, "#544583"],
+    ["Ice Hibiscus", "كركديه مثلج", 16, 38, "#8a354d"],
+    ["Spanish Latte", "سبانش لاتيه", 18, 32, "#9b623c"],
+    ["Dirty Espresso", "ديرتي إسبريسو", 18, 8, "#794344"],
+    ["V60 Ice", "في سيكستي بارد", 18, 12, "#6b5140"],
+    ["V60 Hot", "في سيكستي ساخن", 18, 6, "#565b3e"],
+    ["Coffee Day Hot", "قهوة اليوم ساخنة", 9, 14, "#444a36"],
+    ["Coffee Day Ice", "قهوة اليوم باردة", 9, 10, "#6f4b35"],
+    ["Flat White", "فلات وايت", 15, 88, "#956748"],
+    ["Espresso", "إسبريسو", 12, 22, "#6e7440"],
+    ["Latte", "لاتيه", 16, 88, "#98704e"],
+    ["Cappuccino", "كابتشينو", 15, 88, "#825839"],
+    ["Cortado", "كورتادو", 15, 20, "#95643e"],
+    ["Espresso Alfredo", "إسبريسو ألفريدو", 16, 28, "#a56a32"],
+    ["Iced Tea", "شاي مثلج", 16, 30, "#a16f34"],
+    ["Coffee Box", "بوكس القهوة", 40, 46, "#827a60"],
+    ["Hibiscus Box", "بوكس الكركديه", 55, 44, "#626b3d"],
+    ["Turkey Sandwich", "ساندويتش تركي", 12, 52, "#9d6836"],
+    ["Cheese Sandwich", "ساندويتش جبن", 12, 54, "#887046"],
+    ["Halloumi Sandwich", "ساندويتش حلوم", 12, 56, "#97623a"],
+    ["Butterfly Croissant", "كرواسون باترفلاي", 12, 60, "#a36b32"],
+    ["Almond Croissant", "كرواسون اللوز", 9, 58, "#a57840"],
+    ["Cookies", "كوكيز", 9, 72, "#a67a43"],
+    ["Cheese Madrid", "تشيز مدريد", 16, 70, "#9b7149"],
+    ["Cheese Cake Bites", "قطع تشيز كيك", 20, 66, "#965c6d"],
+    ["Chocolate Pecan Nahl", "شوكولاتة بيكان نهل", 26, 68, "#725143"]
+];
+
+let current = 0;
+
+const button = document.querySelector("button");
+const image = document.getElementById("productImage");
+const title = document.querySelector("main h2");
+const description = document.querySelectorAll("main p")[0];
+const priceText = document.querySelectorAll("main p")[1];
+
+const elements = [image, title, description, priceText];
+
+button.addEventListener("click", async function () {
+
+    button.disabled = true;
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const outgoing = elements.map(element =>
+        element.animate([
+            { opacity: 1, translate: "0 0" },
+            { opacity: 0, translate: "0 -25px" }
+        ], {
+            duration: reducedMotion ? 0 : 350,
+            easing: "ease-in",
+            fill: "forwards"
+        })
+    );
+
+    await Promise.all(outgoing.map(a => a.finished));
+
+    current = (current + 1) % products.length;
+
+    const [name, arabic, price, img, color] = products[current];
+
+    title.textContent = name;
+    description.textContent = arabic;
+    priceText.textContent = price + " SAR";
+
+    image.src = `assets/p${img}.webp`;
+    image.alt = name;
+
+    document.body.style.setProperty("--scene-color", color);
+
+    outgoing.forEach(a => a.cancel());
+
+    const incoming = elements.map(element =>
+        element.animate([
+            {
+                opacity: 0,
+                translate: "0 35px",
+                scale: 0.92
+            },
+            {
+                opacity: 1,
+                translate: "0 0",
+                scale: 1
+            }
+        ], {
+            duration: reducedMotion ? 0 : 750,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+        })
+    );
+
+    await Promise.all(incoming.map(a => a.finished));
+
+    button.disabled = false;
+
+});
+const particleField = document.createElement("div");
+
+particleField.className = "particle-field";
+particleField.setAttribute("aria-hidden", "true");
+
+document.querySelector("main").appendChild(particleField);
+
+function updateEffects() {
+
+    const imgNumber = products[current][3];
+
+    let effect = "gold";
+
+    if (imgNumber === 34) {
+        effect = "leaf";
+    }
+
+    else if ([36, 38, 32, 12, 10, 30, 28, 8].includes(imgNumber)) {
+        effect = "ice";
+    }
+
+    else if ([6, 14, 88, 22, 20].includes(imgNumber)) {
+        effect = "steam";
+    }
+
+    particleField.className = "particle-field " + effect;
+    particleField.innerHTML = "";
+
+    for (let i = 0; i < 14; i++) {
+
+        const particle = document.createElement("span");
+
+        particle.className = "particle";
+
+        particle.style.setProperty("--x", Math.random() * 95 + "%");
+        particle.style.setProperty("--y", Math.random() * 95 + "%");
+        particle.style.setProperty("--delay", -Math.random() * 5 + "s");
+
+        particleField.appendChild(particle);
+    }
+}
+
+updateEffects();
+
+const observer = new MutationObserver(updateEffects);
+
+observer.observe(image, {
+    attributes: true,
+    attributeFilter: ["src"]
+});
+const categories = [
+    { name: "المشروبات", start: 0, end: 16 },
+    { name: "البوكسات", start: 16, end: 18 },
+    { name: "المخبوزات", start: 18, end: 23 },
+    { name: "الحلويات", start: 23, end: 27 }
+];
+
+const navigation = document.createElement("nav");
+navigation.className = "menu-categories";
+
+document.querySelector("header").after(navigation);
+
+const productList = document.createElement("div");
+productList.className = "product-list";
+
+document.querySelector("main").after(productList);
+
+function goToProduct(index) {
+
+    if (button.disabled) return;
+
+    current = (index - 1 + products.length) % products.length;
+
+    button.click();
+}
+
+function renderMenu() {
+
+    navigation.innerHTML = "";
+    productList.innerHTML = "";
+
+    categories.forEach(category => {
+
+        const tab = document.createElement("button");
+
+        tab.textContent = category.name;
+
+        const active =
+            current >= category.start &&
+            current < category.end;
+
+        if (active) {
+
+            tab.classList.add("active");
+
+            for (
+                let i = category.start;
+                i < category.end;
+                i++
+            ) {
+
+                const item = document.createElement("button");
+
+                item.className = "product-card";
+
+                if (i === current) {
+                    item.classList.add("selected");
+                }
+
+                item.innerHTML = `
+                    <img src="assets/p${products[i][3]}.webp" alt="${products[i][0]}">
+                    <span>${products[i][0]}</span>
+                `;
+
+                item.onclick = () => goToProduct(i);
+
+                productList.appendChild(item);
+            }
+        }
+
+        tab.onclick = () => goToProduct(category.start);
+
+        navigation.appendChild(tab);
+    });
+}
+
+renderMenu();
+
+new MutationObserver(renderMenu).observe(image, {
+    attributes: true,
+    attributeFilter: ["src"]
+});
+const controls = document.createElement("div");
+controls.className = "menu-controls";
+
+const previous = document.createElement("button");
+previous.textContent = "السابق";
+
+const counter = document.createElement("span");
+counter.className = "product-counter";
+
+button.before(controls);
+controls.append(previous, counter, button);
+
+previous.onclick = function () {
+    goToProduct(
+        (current - 1 + products.length) % products.length
+    );
+};
+
+function updateCounter() {
+
+    counter.textContent =
+        String(current + 1).padStart(2, "0") +
+        " / " + products.length;
+}
+
+updateCounter();
+
+new MutationObserver(updateCounter).observe(image, {
+    attributes: true,
+    attributeFilter: ["src"]
+});
+const calories = [
+    220, 110, 5, 225, 220, 2,
+    2, 0, 0, 110, 2, 110,
+    110, 40, 0, 90, 40, 40,
+    489, 512, 555, 289, 312,
+    400, 450, 600, 400
+];
+
+const nutrition = document.createElement("div");
+
+nutrition.className = "nutrition";
+
+controls.before(nutrition);
+
+function updateNutrition() {
+
+    let allergens = "";
+
+    if (current < 16) {
+        allergens = "مسببات الحساسية المذكورة للقسم: الحليب";
+    }
+
+    else if (current >= 18) {
+        allergens = "مسببات الحساسية المذكورة للقسم: الحليب، الجلوتين، الفول السوداني، البيض";
+    }
+
+    nutrition.innerHTML = `
+        <span>${calories[current]} CAL</span>
+        <small>${allergens}</small>
+    `;
+}
+
+updateNutrition();
+
+new MutationObserver(updateNutrition).observe(image, {
+    attributes: true,
+    attributeFilter: ["src"]
+});
+(() => {
+    const productImage = document.getElementById("productImage");
+
+    if (!productImage) return;
+
+    let startX = 0;
+    let startY = 0;
+
+    productImage.style.touchAction = "pan-y";
+
+    productImage.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    productImage.addEventListener("touchend", (e) => {
+        const diffX = e.changedTouches[0].clientX - startX;
+        const diffY = e.changedTouches[0].clientY - startY;
+
+        if (Math.abs(diffX) < 60 ||
+            Math.abs(diffX) <= Math.abs(diffY)) return;
+
+        const label = diffX < 0 ? "التالي" : "السابق";
+
+        const btn = [...document.querySelectorAll("button")]
+            .find(b => b.textContent.includes(label));
+
+        if (btn) btn.click();
+    }, { passive: true });
+})();
