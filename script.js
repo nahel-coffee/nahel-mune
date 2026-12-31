@@ -314,28 +314,61 @@ new MutationObserver(updateNutrition).observe(image, {
 
     if (!productImage) return;
 
-    let startX = 0;
-    let startY = 0;
+    let start = null;
 
-    productImage.style.touchAction = "pan-y";
+    productImage.style.touchAction = "pan-y pinch-zoom";
+    productImage.style.pointerEvents = "auto";
+    productImage.style.cursor = "pointer";
+    productImage.style.userSelect = "none";
+    productImage.draggable = false;
 
-    productImage.addEventListener("touchstart", (e) => {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-    }, { passive: true });
+    particleField.style.pointerEvents = "none";
 
-    productImage.addEventListener("touchend", (e) => {
-        const diffX = e.changedTouches[0].clientX - startX;
-        const diffY = e.changedTouches[0].clientY - startY;
+    function moveProduct(direction) {
+        goToProduct(
+            (current + direction + products.length) % products.length
+        );
+    }
 
-        if (Math.abs(diffX) < 60 ||
-            Math.abs(diffX) <= Math.abs(diffY)) return;
+    productImage.addEventListener("pointerdown", (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
 
-        const label = diffX < 0 ? "التالي" : "السابق";
+        start = {
+            x: e.clientX,
+            y: e.clientY,
+            id: e.pointerId
+        };
 
-        const btn = [...document.querySelectorAll("button")]
-            .find(b => b.textContent.includes(label));
+        productImage.setPointerCapture(e.pointerId);
+    });
 
-        if (btn) btn.click();
-    }, { passive: true });
+    productImage.addEventListener("pointerup", (e) => {
+        if (!start || start.id !== e.pointerId) return;
+
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+
+        start = null;
+
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            moveProduct(dx < 0 ? 1 : -1);
+        } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+            moveProduct(1);
+        }
+    });
+
+    productImage.addEventListener("pointercancel", () => {
+        start = null;
+    });
+
+    productImage.tabIndex = 0;
+    productImage.setAttribute("role", "button");
+    productImage.setAttribute("aria-label", "المنتج التالي");
+
+    productImage.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            moveProduct(1);
+        }
+    });
 })();
