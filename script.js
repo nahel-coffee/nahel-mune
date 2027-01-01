@@ -432,3 +432,58 @@ new MutationObserver(updateNutrition).observe(image, {
         }
     });
 })();
+const moodBox = document.createElement("section");
+moodBox.className = "nahel-mood";
+
+moodBox.innerHTML = `
+    <button type="button" class="mood-toggle"
+        aria-expanded="false" aria-controls="mood-panel">
+        ✦ وش مزاجك اليوم؟
+    </button>
+
+    <div class="mood-options" id="mood-panel" hidden>
+        <button data-mood="fresh">أبي شيء منعش</button>
+        <button data-mood="strong">أبي قهوة قوية</button>
+        <button data-mood="warm">أبي شيء دافئ</button>
+        <button data-mood="sweet">أبي أحلّي</button>
+    </div>
+`;
+
+navigation.after(moodBox);
+
+const moodToggle = moodBox.querySelector(".mood-toggle");
+const moodPanel = moodBox.querySelector(".mood-options");
+
+const moodProducts = {
+    fresh: [0, 1, 2, 15],
+    strong: [6, 7, 10, 13],
+    warm: [6, 7, 9, 11, 12],
+    sweet: [23, 24, 25, 26]
+};
+
+moodToggle.addEventListener("click", () => {
+    moodPanel.hidden = !moodPanel.hidden;
+
+    moodToggle.setAttribute(
+        "aria-expanded",
+        String(!moodPanel.hidden)
+    );
+});
+
+moodPanel.querySelectorAll("button").forEach(choice => {
+    choice.addEventListener("click", () => {
+        if (button.disabled) return;
+
+        const suggestions = moodProducts[choice.dataset.mood]
+            .filter(index => index !== current);
+
+        const selected = suggestions[
+            Math.floor(Math.random() * suggestions.length)
+        ];
+
+        moodPanel.hidden = true;
+        moodToggle.setAttribute("aria-expanded", "false");
+
+        goToProduct(selected);
+    });
+});
