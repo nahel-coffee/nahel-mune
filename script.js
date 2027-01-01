@@ -299,14 +299,19 @@ new MutationObserver(updateNutrition).observe(image, {
 });
 (() => {
     const productImage = document.getElementById("productImage");
+    const stage = document.querySelector("main");
 
-    if (!productImage) return;
+    if (!productImage || !stage) return;
 
-    let start = null;
+    let gesture = null;
+    let wheelTotal = 0;
+    let lastWheel = 0;
+    let wheelLock = 0;
 
+    stage.style.touchAction = "pan-y pinch-zoom";
     productImage.style.touchAction = "pan-y pinch-zoom";
     productImage.style.pointerEvents = "auto";
-    productImage.style.cursor = "pointer";
+    productImage.style.cursor = "grab";
     productImage.style.userSelect = "none";
     productImage.draggable = false;
 
@@ -318,36 +323,82 @@ new MutationObserver(updateNutrition).observe(image, {
         );
     }
 
-    productImage.addEventListener("pointerdown", (e) => {
-        if (!e.isPrimary || e.button !== 0) return;
+    stage.addEventListener("pointerdown", (e) => {
+        if (!e.isPrimary || e.button !== 0 || button.disabled) return;
+        if (e.target.closest("button, a, input")) return;
 
-        start = {
+        gesture = {
             x: e.clientX,
             y: e.clientY,
-            id: e.pointerId
+            id: e.pointerId,
+            onImage: e.target === productImage,
+            dragged: false
         };
 
-        productImage.setPointerCapture(e.pointerId);
+        productImage.style.cursor = "grabbing";
     });
 
-    productImage.addEventListener("pointerup", (e) => {
-        if (!start || start.id !== e.pointerId) return;
+    window.addEventListener("pointermove", (e) => {
+        if (!gesture || gesture.id !== e.pointerId) return;
 
-        const dx = e.clientX - start.x;
-        const dy = e.clientY - start.y;
+        const dx = e.clientX - gesture.x;
+        const dy = e.clientY - gesture.y;
 
-        start = null;
+        if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+            gesture.dragged = true;
+        }
 
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+            productImage.style.translate =
+                Math.max(-100, Math.min(100, dx)) + "px 0";
+        }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+        if (!gesture || gesture.id !== e.pointerId) return;
+
+        const dx = e.clientX - gesture.x;
+        const dy = e.clientY - gesture.y;
+        const tap = gesture.onImage && !gesture.dragged;
+
+        gesture = null;
+        productImage.style.translate = "";
+        productImage.style.cursor = "grab";
+
+        if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
             moveProduct(dx < 0 ? 1 : -1);
-        } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+        } else if (tap) {
             moveProduct(1);
         }
     });
 
-    productImage.addEventListener("pointercancel", () => {
-        start = null;
+    window.addEventListener("pointercancel", () => {
+        gesture = null;
+        productImage.style.translate = "";
+        productImage.style.cursor = "grab";
     });
+
+    stage.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+
+        e.preventDefault();
+
+        const now = Date.now();
+
+        if (now - lastWheel > 200) wheelTotal = 0;
+
+        lastWheel = now;
+
+        if (now < wheelLock) return;
+
+        wheelTotal += e.deltaX;
+
+        if (Math.abs(wheelTotal) > 30) {
+            moveProduct(wheelTotal > 0 ? 1 : -1);
+            wheelTotal = 0;
+            wheelLock = now + 1200;
+        }
+    }, { passive: false });
 
     productImage.tabIndex = 0;
     productImage.setAttribute("role", "button");
