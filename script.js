@@ -640,3 +640,28 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         attributeFilter: ["src"]
     });
 })();
+function focusSelectedProduct() {
+    requestAnimationFrame(() => {
+        const selected = productList.querySelector(".selected");
+
+        if (!selected) return;
+
+        const listRect = productList.getBoundingClientRect();
+        const cardRect = selected.getBoundingClientRect();
+
+        const offset =
+            cardRect.left + cardRect.width / 2 -
+            listRect.left - listRect.width / 2;
+
+        productList.scrollTo({
+            left: productList.scrollLeft + offset,
+            behavior: "auto"
+        });
+    });
+}
+
+new MutationObserver(focusSelectedProduct).observe(productList, {
+    childList: true
+});
+
+focusSelectedProduct();
