@@ -511,7 +511,7 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         const x = (e.clientX - rect.left) / rect.width - 0.5;
         const y = (e.clientY - rect.top) / rect.height - 0.5;
 
-        const angle = Math.hypot(x, y) * 35;
+        const angle = Math.hypot(x, y) * 75;
 
         cup.style.rotate = angle > 0.1
             ? `${-y} ${x} 0 ${angle}deg`
