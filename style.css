@@ -964,3 +964,30 @@ main {
         animation: none;
     }
 }
+/* Premium floating ingredients */
+
+.nahel-ingredient {
+    width: 145px;
+    height: auto;
+    object-fit: contain;
+    opacity: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,.25));
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+}
+
+@keyframes nahelFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+    50% {
+        transform: translateY(-22px) rotate(8deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .nahel-ingredient {
+        width: 85px;
+    }
+}
