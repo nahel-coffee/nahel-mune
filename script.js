@@ -37,65 +37,8 @@ const description = document.querySelectorAll("main p")[0];
 const priceText = document.querySelectorAll("main p")[1];
 
 const elements = [image, title, description, priceText];
-
-button.addEventListener("click", async function () {
-
-    button.disabled = true;
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const outgoing = elements.map(element =>
-        element.animate([
-            { opacity: 1, translate: "0 0" },
-            { opacity: 0, translate: "0 -25px" }
-        ], {
-            duration: reducedMotion ? 0 : 350,
-            easing: "ease-in",
-            fill: "forwards"
-        })
-    );
-
-    await Promise.all(outgoing.map(a => a.finished));
-
-    current = (current + 1) % products.length;
-
-    const [name, arabic, price, img, color] = products[current];
-
-    title.textContent = name;
-    description.textContent = arabic;
-    priceText.textContent = price + " SAR";
-
-    image.src = `assets/p${img}.webp`;
-    image.alt = name;
-
-    document.body.style.setProperty("--scene-color", color);
-
-    outgoing.forEach(a => a.cancel());
-
-    const incoming = elements.map(element =>
-        element.animate([
-            {
-                opacity: 0,
-                translate: "0 35px",
-                scale: 0.92
-            },
-            {
-                opacity: 1,
-                translate: "0 0",
-                scale: 1
-            }
-        ], {
-            duration: reducedMotion ? 0 : 750,
-            easing: "cubic-bezier(0.16, 1, 0.3, 1)"
-        })
-    );
-
-    await Promise.all(incoming.map(a => a.finished));
-
-    button.disabled = false;
-
+button.addEventListener("click", () => {
+    goToProduct((current + 1) % products.length);
 });
 const particleField = document.createElement("div");
 
@@ -163,26 +106,71 @@ const productList = document.createElement("div");
 productList.className = "product-list";
 
 document.querySelector("main").after(productList);
-function goToProduct(index) {
+async function goToProduct(index) {
     if (button.disabled) return;
 
-    current = index;
+    const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    const [name, arabic, price, img, color] = products[current];
+    const group = [image, title, description, priceText, nutrition];
 
-    title.textContent = name;
-    description.textContent = arabic;
-    priceText.textContent = price + " SAR";
-
-    image.src = `assets/p${img}.webp`;
-    image.alt = name;
-
-    document.body.style.setProperty("--scene-color", color);
+    button.disabled = true;
 
     document.querySelector("main").scrollIntoView({
-        behavior: "smooth",
+        behavior: reduced ? "auto" : "smooth",
         block: "start"
     });
+
+    let outgoing = [];
+
+    try {
+        outgoing = group.map(element =>
+            element.animate([
+                { opacity: 1, translate: "0 0", scale: 1 },
+                { opacity: 0, translate: "0 -30px", scale: 0.94 }
+            ], {
+                duration: reduced ? 0 : 250,
+                easing: "ease-in",
+                fill: "forwards"
+            })
+        );
+
+        await Promise.all(outgoing.map(a => a.finished));
+
+        current = index;
+
+        const [name, arabic, price, img, color] = products[current];
+
+        title.textContent = name;
+        description.textContent = arabic;
+        priceText.textContent = price + " SAR";
+
+        image.src = `assets/p${img}.webp`;
+        image.alt = name;
+
+        document.body.style.setProperty("--scene-color", color);
+
+        outgoing.forEach(a => a.cancel());
+
+        const incoming = group.map((element, i) =>
+            element.animate([
+                { opacity: 0, translate: "0 45px", scale: 0.88 },
+                { opacity: 1, translate: "0 0", scale: 1 }
+            ], {
+                duration: reduced ? 0 : 650,
+                delay: reduced ? 0 : i * 45,
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                fill: "backwards"
+            })
+        );
+
+        await Promise.all(incoming.map(a => a.finished));
+
+    } finally {
+        outgoing.forEach(a => a.cancel());
+        button.disabled = false;
+    }
 }
 function renderMenu() {
 
