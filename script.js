@@ -753,7 +753,8 @@ const ingredients = [
 
     function updateIngredients() {
         const isMatcha = cup.src.endsWith("/p34.webp");
-        layer.style.display = isMatcha ? "block" : "none";
+      layer.style.display = "block";
+layer.classList.toggle("is-active", isMatcha);
     }
 
     new MutationObserver(updateIngredients).observe(cup, {
