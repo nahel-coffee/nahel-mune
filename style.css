@@ -691,3 +691,29 @@ main::before {
         animation: none;
     }
 }
+.nahel-mood {
+    position: relative;
+    z-index: 50;
+}
+
+.mood-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 8px auto 0;
+    padding: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: rgba(25, 25, 25, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(220, 180, 130, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px #0004;
+}
+
+.mood-options[hidden] {
+    display: none !important;
+}
