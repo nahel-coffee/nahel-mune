@@ -487,3 +487,42 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         goToProduct(selected);
     });
 });
+(() => {
+    const cup = document.getElementById("productImage");
+    const scene = document.querySelector("main");
+
+    if (!cup || !scene) return;
+
+    if (!window.matchMedia(
+        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    ).matches) return;
+
+    scene.style.perspective = "1000px";
+
+    scene.addEventListener("pointermove", (e) => {
+
+        if (e.pointerType !== "mouse" || e.buttons || button.disabled) {
+            cup.style.rotate = "none";
+            return;
+        }
+
+        const rect = scene.getBoundingClientRect();
+
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+        const angle = Math.hypot(x, y) * 35;
+
+        cup.style.rotate = angle > 0.1
+            ? `${-y} ${x} 0 ${angle}deg`
+            : "none";
+    });
+
+    scene.addEventListener("pointerleave", () => {
+        cup.style.rotate = "none";
+    });
+
+    scene.addEventListener("pointerdown", () => {
+        cup.style.rotate = "none";
+    });
+})();
