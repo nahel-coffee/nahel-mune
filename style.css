@@ -991,3 +991,37 @@ main {
         width: 85px;
     }
 }
+.nahel-ingredient {
+    position: absolute;
+    right: auto !important;
+    bottom: auto !important;
+    pointer-events: none;
+    width: 90px;
+    z-index: 2;
+}
+
+.nahel-ingredient:nth-child(1) {
+    left: 12%;
+    top: 20%;
+}
+
+.nahel-ingredient:nth-child(2) {
+    left: 34%;
+    top: 12%;
+}
+
+.nahel-ingredient:nth-child(3) {
+    left: 10%;
+    top: 65%;
+}
+
+.nahel-ingredient:nth-child(4) {
+    left: 35%;
+    top: 65%;
+}
+
+@media (max-width: 600px) {
+    .nahel-ingredient {
+        width: 55px;
+    }
+}
