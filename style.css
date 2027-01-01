@@ -550,3 +550,75 @@ main {
         margin: 0;
     }
 }
+/* NAHEL ORBIT */
+
+main::after {
+    content: "";
+    position: absolute;
+    left: 29%;
+    top: 50%;
+    width: min(38vw, 470px);
+    aspect-ratio: 1;
+    border: 1px dashed #dfb56f55;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: nahelOrbit 24s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes nahelOrbit {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+main::before {
+    background: radial-gradient(
+        circle,
+        #ffffff24,
+        transparent 72%
+    );
+
+    box-shadow:
+        0 0 40px #dfb56f15,
+        0 0 100px var(--scene-color),
+        0 0 0 25px #ffffff05;
+}
+
+#productImage {
+    filter: drop-shadow(12px 24px 22px #0007);
+}
+
+.particle:nth-child(3n) {
+    scale: 0.6;
+    animation-duration: 7s;
+}
+
+.particle:nth-child(4n) {
+    animation-duration: 3.5s;
+}
+
+@media (max-width: 700px) {
+    main::after {
+        left: 50%;
+        top: 165px;
+        width: 270px;
+    }
+}
+
+@media (max-width: 400px) {
+    main::after {
+        top: 110px;
+        width: 220px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main::after {
+        animation: none;
+    }
+}
