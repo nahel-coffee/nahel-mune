@@ -1025,3 +1025,28 @@ main {
         width: 55px;
     }
 }
+@media (max-width: 600px) {
+  .nahel-ingredient {
+    width: 65px !important;
+  }
+
+  .nahel-ingredient:nth-child(1) {
+    left: 8% !important;
+    top: 10% !important;
+  }
+
+  .nahel-ingredient:nth-child(2) {
+    left: 78% !important;
+    top: 6% !important;
+  }
+
+  .nahel-ingredient:nth-child(3) {
+    left: 78% !important;
+    top: 30% !important;
+  }
+
+  .nahel-ingredient:nth-child(4) {
+    left: 5% !important;
+    top: 28% !important;
+  }
+}
