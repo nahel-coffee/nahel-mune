@@ -581,3 +581,58 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         light.style.opacity = "0";
     });
 })();
+(() => {
+    const pairing = document.createElement("section");
+
+    pairing.className = "nahel-pairing";
+
+    productList.after(pairing);
+
+    const pairings = [
+        22, 22, 23, 24, 23, 22, 24,
+        21, 21, 24, 23, 22, 24, 23,
+        25, 22, 23, 23, 5, 7, 5,
+        11, 0, 10, 9, 7, 5
+    ];
+
+    function renderPairing() {
+
+        const index = pairings[current];
+
+        const first = products[current];
+        const second = products[index];
+
+        pairing.innerHTML = `
+            <h3>✦ كمّل مزاجك</h3>
+
+            <div class="pairing-items">
+                <img src="assets/p${first[3]}.webp"
+                     alt="${first[0]}">
+
+                <span>+</span>
+
+                <img src="assets/p${second[3]}.webp"
+                     alt="${second[0]}">
+            </div>
+
+            <p>${first[1]} + ${second[1]}</p>
+
+            <strong>${first[2] + second[2]} SAR</strong>
+
+            <button type="button">
+                اكتشف المنتج المقترح
+            </button>
+        `;
+
+        pairing.querySelector("button").onclick = () => {
+            goToProduct(index);
+        };
+    }
+
+    renderPairing();
+
+    new MutationObserver(renderPairing).observe(image, {
+        attributes: true,
+        attributeFilter: ["src"]
+    });
+})();
