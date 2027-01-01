@@ -345,8 +345,59 @@ new MutationObserver(updateNutrition).observe(image, {
         );
     }
 
-    stage.addEventListener("pointerdown", (e) => {
-        if (!e.isPrimary || e.button !== 0 || button.disabled) return;
+    let mobileStart = null;
+
+stage.addEventListener("touchstart", (e) => {
+    mobileStart = null;
+
+    if (e.touches.length !== 1 || button.disabled) return;
+    if (e.target.closest("button, a, input")) return;
+
+    mobileStart = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        onImage: e.target === productImage
+    };
+}, { passive: true });
+
+stage.addEventListener("touchmove", (e) => {
+    if (!mobileStart || e.touches.length !== 1) {
+        mobileStart = null;
+        return;
+    }
+
+    const dx = e.touches[0].clientX - mobileStart.x;
+    const dy = e.touches[0].clientY - mobileStart.y;
+
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        if (e.cancelable) e.preventDefault();
+    }
+}, { passive: false });
+
+stage.addEventListener("touchend", (e) => {
+    if (!mobileStart) return;
+
+    const start = mobileStart;
+    mobileStart = null;
+
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+        if (e.cancelable) e.preventDefault();
+        moveProduct(dx < 0 ? 1 : -1);
+    } else if (start.onImage && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        if (e.cancelable) e.preventDefault();
+        moveProduct(1);
+    }
+}, { passive: false });
+
+stage.addEventListener("touchcancel", () => {
+    mobileStart = null;
+});
+
+stage.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" || !e.isPrimary || e.button !== 0 || button.disabled) return;
         if (e.target.closest("button, a, input")) return;
 
         gesture = {
