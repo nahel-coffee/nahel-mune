@@ -901,3 +901,19 @@ main {
         transition: none;
     }
 }
+@media (max-width: 600px) {
+
+    .nutrition small {
+        font-size: 12px;
+        line-height: 1.7;
+        color: #eee5d5;
+        opacity: 1;
+        display: block;
+        padding: 0 14px;
+    }
+
+    .nutrition span {
+        font-size: 14px;
+    }
+
+}
