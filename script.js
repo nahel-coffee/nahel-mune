@@ -113,27 +113,42 @@ async function goToProduct(index) {
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const distance =
+        (index - current + products.length) % products.length;
+
+    const direction = distance > products.length / 2 ? -1 : 1;
+
     const group = [image, title, description, priceText, nutrition];
 
     button.disabled = true;
 
-    document.querySelector("main").scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "start"
-    });
+    const rect = image.getBoundingClientRect();
+
+    if (rect.bottom < 80 || rect.top > window.innerHeight - 80) {
+        document.querySelector("main").scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "start"
+        });
+    }
 
     let outgoing = [];
 
     try {
-        outgoing = group.map(element =>
-            element.animate([
-                { opacity: 1, translate: "0 0", scale: 1 },
-                { opacity: 0, translate: "0 -30px", scale: 0.94 }
-            ], {
-                duration: reduced ? 0 : 250,
-                easing: "ease-in",
-                fill: "forwards"
-            })
+        outgoing = group.map((element, i) =>
+            element.animate(
+                i === 0 ? [
+                    { opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" },
+                    { opacity: 0.7, translate: `${-55 * direction}px -20px`, scale: 0.94, rotate: `${-6 * direction}deg` },
+                    { opacity: 0, translate: `${-130 * direction}px -45px`, scale: 0.78, rotate: `${-14 * direction}deg` }
+                ] : [
+                    { opacity: 1, translate: "0 0" },
+                    { opacity: 0, translate: "0 -20px" }
+                ], {
+                    duration: reduced ? 0 : 300,
+                    easing: "ease-in",
+                    fill: "forwards"
+                }
+            )
         );
 
         await Promise.all(outgoing.map(a => a.finished));
@@ -154,15 +169,21 @@ async function goToProduct(index) {
         outgoing.forEach(a => a.cancel());
 
         const incoming = group.map((element, i) =>
-            element.animate([
-                { opacity: 0, translate: "0 45px", scale: 0.88 },
-                { opacity: 1, translate: "0 0", scale: 1 }
-            ], {
-                duration: reduced ? 0 : 650,
-                delay: reduced ? 0 : i * 45,
-                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-                fill: "backwards"
-            })
+            element.animate(
+                i === 0 ? [
+                    { opacity: 0, translate: `${130 * direction}px 45px`, scale: 0.78, rotate: `${14 * direction}deg` },
+                    { opacity: 1, translate: `${25 * direction}px -12px`, scale: 1.05, rotate: "0deg" },
+                    { opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" }
+                ] : [
+                    { opacity: 0, translate: "0 25px" },
+                    { opacity: 1, translate: "0 0" }
+                ], {
+                    duration: reduced ? 0 : 700,
+                    delay: reduced ? 0 : i * 40,
+                    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                    fill: "backwards"
+                }
+            )
         );
 
         await Promise.all(incoming.map(a => a.finished));
