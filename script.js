@@ -569,7 +569,7 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         light.style.background = `
             radial-gradient(
                 circle 240px at ${x}px ${y}px,
-                rgba(255, 218, 160, .17),
+                rgba(255, 218, 160, .40),
                 transparent 100%
             )
         `;
