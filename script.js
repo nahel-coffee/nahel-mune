@@ -617,7 +617,10 @@ moodPanel.querySelectorAll("button").forEach(choice => {
 
             <p>${first[1]} + ${second[1]}</p>
 
-            <strong>${first[2] + second[2]} SAR</strong>
+          <strong>
+    <small>السعر الإجمالي</small>
+    ${first[2] + second[2]} ريال
+</strong>  
 
             <button type="button">
                 اكتشف المنتج المقترح
