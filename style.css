@@ -859,3 +859,45 @@ main {
     padding: 12px 24px;
     cursor: pointer;
 }
+.nahel-pairing strong small {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    opacity: .75;
+    margin-bottom: 6px;
+}
+
+.pairing-items {
+    animation: pairingReveal .7s ease both;
+}
+
+.pairing-items img {
+    transition: transform .45s ease;
+}
+
+@media (hover: hover) {
+    .pairing-items img:hover {
+        transform: translateY(-8px) scale(1.08);
+    }
+}
+
+@keyframes pairingReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pairing-items {
+        animation: none;
+    }
+
+    .pairing-items img {
+        transition: none;
+    }
+}
