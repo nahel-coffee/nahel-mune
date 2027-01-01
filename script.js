@@ -716,3 +716,51 @@ new MutationObserver(focusSelectedProduct).observe(productList, {
 });
 
 focusSelectedProduct();
+// NAHEL - Matcha Ingredients
+(() => {
+    const cup = document.getElementById("productImage");
+    const stage = document.querySelector("main");
+
+    if (!cup || !stage) return;
+
+    if (getComputedStyle(stage).position === "static") {
+        stage.style.position = "relative";
+    }
+
+    const layer = document.createElement("div");
+    layer.className = "nahel-ingredients";
+    layer.setAttribute("aria-hidden", "true");
+    stage.appendChild(layer);
+
+    const ingredients = [
+        ["matcha-powder.png", "12%", "18%"],
+        ["tea-leaves.png", "76%", "12%"],
+        ["ice-cubes.png", "78%", "48%"],
+        ["milk-splash.png", "8%", "55%"]
+    ];
+
+    ingredients.forEach(([file, x, y], i) => {
+        const img = document.createElement("img");
+
+        img.src = "assets/" + file;
+        img.className = "nahel-ingredient";
+        img.alt = "";
+        img.style.left = x;
+        img.style.top = y;
+        img.style.animationDelay = `${-i * 1.2}s`;
+
+        layer.appendChild(img);
+    });
+
+    function updateIngredients() {
+        const isMatcha = cup.src.endsWith("/p34.webp");
+        layer.style.display = isMatcha ? "block" : "none";
+    }
+
+    new MutationObserver(updateIngredients).observe(cup, {
+        attributes: true,
+        attributeFilter: ["src"]
+    });
+
+    updateIngredients();
+})();
