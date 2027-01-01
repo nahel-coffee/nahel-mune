@@ -75,6 +75,7 @@ function updateEffects() {
         particle.className = "particle";
 
         particle.style.setProperty("--x", Math.random() * 95 + "%");
+        
         particle.style.setProperty("--y", Math.random() * 95 + "%");
         particle.style.setProperty("--delay", -Math.random() * 5 + "s");
 
@@ -171,14 +172,14 @@ async function goToProduct(index) {
         const incoming = group.map((element, i) =>
             element.animate(
                 i === 0 ? [
-                    { opacity: 0, translate: `${130 * direction}px 45px`, scale: 0.78, rotate: `${14 * direction}deg` },
-                    { opacity: 1, translate: `${25 * direction}px -12px`, scale: 1.05, rotate: "0deg" },
-                    { opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" }
+                  { opacity: 0, translate: `${150 * direction}px 35px`, scale: 0.70, rotate: `${20 * direction}deg` },
+{ opacity: 1, translate: `${12 * direction}px -8px`, scale: 1.04, rotate: "0deg", offset: 0.75 },
+{ opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" }
                 ] : [
                     { opacity: 0, translate: "0 25px" },
                     { opacity: 1, translate: "0 0" }
                 ], {
-                    duration: reduced ? 0 : 700,
+                    duration: reduced ? 0 : 600,
                     delay: reduced ? 0 : i * 40,
                     easing: "cubic-bezier(0.16, 1, 0.3, 1)",
                     fill: "backwards"
