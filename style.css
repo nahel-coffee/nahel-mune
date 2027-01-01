@@ -804,3 +804,58 @@ main {
         animation: none;
     }
 }
+.nahel-pairing {
+    max-width: 480px;
+    margin: 30px auto;
+    padding: 25px;
+    text-align: center;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(232, 196, 154, .25);
+    border-radius: 24px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 15px 40px #0002;
+}
+
+.nahel-pairing h3 {
+    color: #e8c49a;
+    font-size: 23px;
+    margin: 0 0 20px;
+}
+
+.pairing-items {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.pairing-items img {
+    width: 38%;
+    max-width: 140px;
+    height: 140px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 15px #0004);
+}
+
+.pairing-items span {
+    color: #e8c49a;
+    font-size: 25px;
+}
+
+.nahel-pairing p {
+    color: #fff;
+    margin: 15px 0;
+}
+
+.nahel-pairing strong {
+    display: block;
+    color: #e8c49a;
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+.nahel-pairing button {
+    border-radius: 30px;
+    padding: 12px 24px;
+    cursor: pointer;
+}
