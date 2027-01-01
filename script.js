@@ -731,14 +731,13 @@ focusSelectedProduct();
     layer.className = "nahel-ingredients";
     layer.setAttribute("aria-hidden", "true");
     stage.appendChild(layer);
-
-    const ingredients = [
-        ["matcha-powder.png", "12%", "18%"],
-        ["tea-leaves.png", "76%", "12%"],
-        ["ice-cubes.png", "78%", "48%"],
-        ["milk-splash.png", "8%", "55%"]
-    ];
-
+const ingredients = [
+    ["matcha-powder.png", "12%", "18%"],
+    ["tea-leaves.png", "36%", "12%"],
+    ["ice-cubes.png", "38%", "58%"],
+    ["milk-splash.png", "8%", "55%"]
+];
+    
     ingredients.forEach(([file, x, y], i) => {
         const img = document.createElement("img");
 
