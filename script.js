@@ -526,3 +526,58 @@ moodPanel.querySelectorAll("button").forEach(choice => {
         cup.style.rotate = "none";
     });
 })();
+(() => {
+    const scene = document.querySelector("main");
+
+    if (!scene) return;
+
+    if (!window.matchMedia(
+        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    ).matches) return;
+
+    const light = document.createElement("div");
+
+    light.setAttribute("aria-hidden", "true");
+
+    if (getComputedStyle(scene).position === "static") {
+        scene.style.position = "relative";
+    }
+
+    Object.assign(light.style, {
+        position: "absolute",
+        inset: "0",
+        pointerEvents: "none",
+        zIndex: "5",
+        opacity: "0",
+        mixBlendMode: "screen",
+        transition: "opacity 0.5s ease"
+    });
+
+    scene.appendChild(light);
+
+    scene.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || e.buttons) {
+            light.style.opacity = "0";
+            return;
+        }
+
+        const rect = scene.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        light.style.background = `
+            radial-gradient(
+                circle 240px at ${x}px ${y}px,
+                rgba(255, 218, 160, .17),
+                transparent 100%
+            )
+        `;
+
+        light.style.opacity = "1";
+    });
+
+    scene.addEventListener("pointerleave", () => {
+        light.style.opacity = "0";
+    });
+})();
