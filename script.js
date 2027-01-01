@@ -125,7 +125,7 @@ async function goToProduct(index) {
 
     const rect = image.getBoundingClientRect();
 
-    if (rect.bottom < 80 || rect.top > window.innerHeight - 80) {
+  if (rect.top < 64 || rect.bottom > window.innerHeight - 64) {
         document.querySelector("main").scrollIntoView({
             behavior: reduced ? "auto" : "smooth",
             block: "start"
