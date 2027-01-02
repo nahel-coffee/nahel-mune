@@ -716,119 +716,133 @@ new MutationObserver(focusSelectedProduct).observe(productList, {
 });
 
 focusSelectedProduct();
-// NAHEL - Cinematic Matcha
+// NAHEL - Original Matcha Cinematic
 (() => {
   const cup = document.getElementById("productImage");
   if (!cup) return;
 
-  const files = [
-    "matcha-empty-cup.png",
-    "matcha-milk-layer.png",
-    "matcha-green-layer.png",
-    "matcha-ice-layer.png"
-  ];
-
-  const images = files.map(file => {
-    const img = new Image();
-    img.src = "assets/" + file;
-    return img;
-  });
-
   let scene = null;
-  let timer;
   let animations = [];
+  let timer;
   let lastSrc = "";
+  let run = 0;
 
-  function resetScene() {
+  function reset() {
+    run++;
     clearTimeout(timer);
     animations.forEach(a => a.cancel());
     animations = [];
+
     if (scene) scene.remove();
     scene = null;
   }
 
-  async function playMatcha() {
+  async function play() {
     const src = cup.src;
     if (src === lastSrc) return;
     lastSrc = src;
 
-    resetScene();
+    reset();
+    const token = run;
 
     if (!new URL(src).pathname.endsWith("/p34.webp")) return;
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     try {
-      await Promise.all(images.map(img => img.decode()));
       await cup.decode();
     } catch {
       return;
     }
 
-    if (cup.src !== src || lastSrc !== src) return;
-
-    const rect = cup.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (token !== run || cup.src !== src) return;
 
     scene = document.createElement("div");
-    scene.className = "matcha-cinematic";
-    scene.setAttribute("aria-hidden", "true");
-Object.assign(scene.style, {
-  position: "fixed",
-  pointerEvents: "none",
-  zIndex: "20",
-  margin: "0",
-  transform: "none",
-  right: "auto",
-  bottom: "auto"
-});
 
-document.documentElement.appendChild(scene);
+    Object.assign(scene.style, {
+      position: "fixed",
+      pointerEvents: "none",
+      zIndex: "20",
+      margin: "0",
+      overflow: "visible"
+    });
 
-const currentScene = scene;
+    document.documentElement.appendChild(scene);
 
-function alignScene() {
-  if (scene !== currentScene) return;
+    const currentScene = scene;
 
-  const r = cup.getBoundingClientRect();
+    function align() {
+      if (scene !== currentScene) return;
 
-  Object.assign(currentScene.style, {
-    left: r.left + "px",
-    top: r.top + "px",
-    width: r.width + "px",
-    height: r.height + "px"
-  });
+      const r = cup.getBoundingClientRect();
 
-  requestAnimationFrame(alignScene);
-}
-alignScene();
-   
+      Object.assign(currentScene.style, {
+        left: r.left + "px",
+        top: r.top + "px",
+        width: r.width + "px",
+        height: r.height + "px"
+      });
 
-    images.forEach((source, i) => {
-      const img = source.cloneNode();
-      img.className = "matcha-part part-" + i;
+      requestAnimationFrame(align);
+    }
+
+    align();
+
+    const parts = [
+      ["inset(0 0 65% 0)", -22],
+      ["inset(35% 0 35% 0)", -10],
+      ["inset(65% 0 0 0)", 0]
+    ];
+
+    parts.forEach(([mask, distance]) => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+
+      Object.assign(img.style, {
+        position: "absolute",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        objectFit: getComputedStyle(cup).objectFit,
+        objectPosition: getComputedStyle(cup).objectPosition,
+        clipPath: mask,
+        pointerEvents: "none"
+      });
+
       scene.appendChild(img);
+
+      animations.push(img.animate([
+        { transform: "translateY(0)", offset: 0 },
+        { transform: "translateY(0)", offset: 0.12 },
+        { transform: `translateY(${distance}%)`, offset: 0.45 },
+        { transform: `translateY(${distance}%)`, offset: 0.55 },
+        { transform: "translateY(0)", offset: 0.9 },
+        { transform: "translateY(0)", offset: 1 }
+      ], {
+        duration: 3500,
+        easing: "ease-in-out",
+        fill: "both"
+      }));
     });
 
     animations.push(cup.animate([
-      { opacity: 1, offset: 0 },
-      { opacity: 0, offset: 0.18 },
-      { opacity: 0, offset: 0.76 },
-      { opacity: 1, offset: 1 }
+      { opacity: 0 },
+      { opacity: 0 }
     ], {
       duration: 3500,
-      fill: "both",
-      easing: "ease-in-out"
+      fill: "both"
     }));
 
-    timer = setTimeout(resetScene, 3500);
+    timer = setTimeout(reset, 3500);
   }
 
-  new MutationObserver(playMatcha).observe(cup, {
+  new MutationObserver(play).observe(cup, {
     attributes: true,
     attributeFilter: ["src"]
   });
 
-  window.addEventListener("resize", resetScene);
-  playMatcha();
+  window.addEventListener("resize", reset);
+
+  play();
 })();
