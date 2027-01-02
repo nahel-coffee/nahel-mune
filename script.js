@@ -716,51 +716,101 @@ new MutationObserver(focusSelectedProduct).observe(productList, {
 });
 
 focusSelectedProduct();
-// NAHEL - Matcha Ingredients
+// NAHEL - Cinematic Matcha
 (() => {
-    const cup = document.getElementById("productImage");
-    const stage = document.querySelector("main");
+  const cup = document.getElementById("productImage");
+  if (!cup) return;
 
-    if (!cup || !stage) return;
+  const files = [
+    "matcha-empty-cup.png",
+    "matcha-milk-layer.png",
+    "matcha-green-layer.png",
+    "matcha-ice-layer.png"
+  ];
 
-    if (getComputedStyle(stage).position === "static") {
-        stage.style.position = "relative";
+  const images = files.map(file => {
+    const img = new Image();
+    img.src = "assets/" + file;
+    return img;
+  });
+
+  let scene = null;
+  let timer;
+  let animations = [];
+  let lastSrc = "";
+
+  function resetScene() {
+    clearTimeout(timer);
+    animations.forEach(a => a.cancel());
+    animations = [];
+    if (scene) scene.remove();
+    scene = null;
+  }
+
+  async function playMatcha() {
+    const src = cup.src;
+    if (src === lastSrc) return;
+    lastSrc = src;
+
+    resetScene();
+
+    if (!new URL(src).pathname.endsWith("/p34.webp")) return;
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    try {
+      await Promise.all(images.map(img => img.decode()));
+      await cup.decode();
+    } catch {
+      return;
     }
 
-    const layer = document.createElement("div");
-    layer.className = "nahel-ingredients";
-    layer.setAttribute("aria-hidden", "true");
-    stage.appendChild(layer);
-const ingredients = [
-    ["matcha-powder.png", "12%", "18%"],
-    ["tea-leaves.png", "36%", "12%"],
-    ["ice-cubes.png", "38%", "58%"],
-    ["milk-splash.png", "8%", "55%"]
-];
-    
-    ingredients.forEach(([file, x, y], i) => {
-        const img = document.createElement("img");
+    if (cup.src !== src || lastSrc !== src) return;
 
-        img.src = "assets/" + file;
-        img.className = "nahel-ingredient";
-        img.alt = "";
-        img.style.left = x;
-        img.style.top = y;
-        img.style.animationDelay = `${-i * 1.2}s`;
+    const rect = cup.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
 
-        layer.appendChild(img);
+    scene = document.createElement("div");
+    scene.className = "matcha-cinematic";
+    scene.setAttribute("aria-hidden", "true");
+
+    Object.assign(scene.style, {
+      position: "absolute",
+      left: rect.left + window.scrollX + "px",
+      top: rect.top + window.scrollY + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+      pointerEvents: "none",
+      zIndex: "20"
     });
 
-    function updateIngredients() {
-        const isMatcha = cup.src.endsWith("/p34.webp");
-      layer.style.display = "block";
-layer.classList.toggle("is-active", isMatcha);
-    }
+    document.body.appendChild(scene);
 
-    new MutationObserver(updateIngredients).observe(cup, {
-        attributes: true,
-        attributeFilter: ["src"]
+    images.forEach((source, i) => {
+      const img = source.cloneNode();
+      img.className = "matcha-part part-" + i;
+      scene.appendChild(img);
     });
 
-    updateIngredients();
+    animations.push(cup.animate([
+      { opacity: 1, offset: 0 },
+      { opacity: 0, offset: 0.18 },
+      { opacity: 0, offset: 0.76 },
+      { opacity: 1, offset: 1 }
+    ], {
+      duration: 3500,
+      fill: "both",
+      easing: "ease-in-out"
+    }));
+
+    timer = setTimeout(resetScene, 3500);
+  }
+
+  new MutationObserver(playMatcha).observe(cup, {
+    attributes: true,
+    attributeFilter: ["src"]
+  });
+
+  window.addEventListener("resize", resetScene);
+  playMatcha();
 })();
