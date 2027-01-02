@@ -773,18 +773,36 @@ focusSelectedProduct();
     scene = document.createElement("div");
     scene.className = "matcha-cinematic";
     scene.setAttribute("aria-hidden", "true");
+Object.assign(scene.style, {
+  position: "fixed",
+  pointerEvents: "none",
+  zIndex: "20",
+  margin: "0",
+  transform: "none",
+  right: "auto",
+  bottom: "auto"
+});
 
-    Object.assign(scene.style, {
-      position: "absolute",
-      left: rect.left + window.scrollX + "px",
-      top: rect.top + window.scrollY + "px",
-      width: rect.width + "px",
-      height: rect.height + "px",
-      pointerEvents: "none",
-      zIndex: "20"
-    });
+document.documentElement.appendChild(scene);
 
-    document.body.appendChild(scene);
+const currentScene = scene;
+
+function alignScene() {
+  if (scene !== currentScene) return;
+
+  const r = cup.getBoundingClientRect();
+
+  Object.assign(currentScene.style, {
+    left: r.left + "px",
+    top: r.top + "px",
+    width: r.width + "px",
+    height: r.height + "px"
+  });
+
+  requestAnimationFrame(alignScene);
+}
+alignScene();
+   
 
     images.forEach((source, i) => {
       const img = source.cloneNode();
