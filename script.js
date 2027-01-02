@@ -716,23 +716,26 @@ new MutationObserver(focusSelectedProduct).observe(productList, {
 });
 
 focusSelectedProduct();
-// NAHEL - Original Matcha Cinematic
+// NAHEL - Premium Matcha Reveal
 (() => {
   const cup = document.getElementById("productImage");
   if (!cup) return;
 
   let scene = null;
-  let animations = [];
   let timer;
   let lastSrc = "";
   let run = 0;
 
+  const ingredients = [
+    ["matcha-powder.png", -0.85, -0.35, 0.32],
+    ["tea-leaves.png", 0.85, -0.35, 0.32],
+    ["ice-cubes.png", 0.55, -0.65, 0.34],
+    ["milk-splash.png", -0.75, 0.15, 0.42]
+  ];
+
   function reset() {
     run++;
     clearTimeout(timer);
-    animations.forEach(a => a.cancel());
-    animations = [];
-
     if (scene) scene.remove();
     scene = null;
   }
@@ -746,10 +749,16 @@ focusSelectedProduct();
     const token = run;
 
     if (!new URL(src).pathname.endsWith("/p34.webp")) return;
-
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const images = ingredients.map(([file]) => {
+      const img = new Image();
+      img.src = "assets/" + file;
+      return img;
+    });
+
     try {
+      await Promise.all(images.map(img => img.decode()));
       await cup.decode();
     } catch {
       return;
@@ -758,12 +767,12 @@ focusSelectedProduct();
     if (token !== run || cup.src !== src) return;
 
     scene = document.createElement("div");
+    scene.setAttribute("aria-hidden", "true");
 
     Object.assign(scene.style, {
       position: "fixed",
       pointerEvents: "none",
       zIndex: "20",
-      margin: "0",
       overflow: "visible"
     });
 
@@ -788,51 +797,57 @@ focusSelectedProduct();
 
     align();
 
-    const parts = [
-      ["inset(0 0 65% 0)", -22],
-      ["inset(35% 0 35% 0)", -10],
-      ["inset(65% 0 0 0)", 0]
-    ];
-
-    parts.forEach(([mask, distance]) => {
-      const img = document.createElement("img");
-      img.src = src;
+    ingredients.forEach(([file, x, y, size], i) => {
+      const img = images[i];
       img.alt = "";
+
+      const mobile = window.innerWidth <= 600;
+      const distance = mobile ? 0.7 : 1;
 
       Object.assign(img.style, {
         position: "absolute",
-        inset: "0",
-        width: "100%",
-        height: "100%",
-        objectFit: getComputedStyle(cup).objectFit,
-        objectPosition: getComputedStyle(cup).objectPosition,
-        clipPath: mask,
+        left: "50%",
+        top: "35%",
+        width: size * 100 + "%",
+        height: "auto",
+        opacity: "0",
         pointerEvents: "none"
       });
 
       scene.appendChild(img);
 
-      animations.push(img.animate([
-        { transform: "translateY(0)", offset: 0 },
-        { transform: "translateY(0)", offset: 0.12 },
-        { transform: `translateY(${distance}%)`, offset: 0.45 },
-        { transform: `translateY(${distance}%)`, offset: 0.55 },
-        { transform: "translateY(0)", offset: 0.9 },
-        { transform: "translateY(0)", offset: 1 }
+      const w = cup.getBoundingClientRect().width;
+      const dx = x * w * distance;
+      const dy = y * w * distance;
+
+      img.animate([
+        {
+          opacity: 0,
+          transform: "translate(-50%, -50%) scale(0.2)",
+          offset: 0
+        },
+        {
+          opacity: 1,
+          transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(1)`,
+          offset: 0.4
+        },
+        {
+          opacity: 1,
+          transform: `translate(-50%, -50%) translate(${dx}px, ${dy - 8}px) scale(1.04)`,
+          offset: 0.6
+        },
+        {
+          opacity: 0,
+          transform: "translate(-50%, -50%) scale(0.2)",
+          offset: 1
+        }
       ], {
-        duration: 3500,
+        duration: 3000,
+        delay: i * 120,
         easing: "ease-in-out",
         fill: "both"
-      }));
+      });
     });
-
-    animations.push(cup.animate([
-      { opacity: 0 },
-      { opacity: 0 }
-    ], {
-      duration: 3500,
-      fill: "both"
-    }));
 
     timer = setTimeout(reset, 3500);
   }
